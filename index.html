@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KomSos - Dinamika & Hambatan Sosial</title>
+    <style>
+        /* --- GLOBAL STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #120c41 0%, #1e156d 50%, #0a0627 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding-bottom: 50px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 25px;
+        }
+
+        /* --- NAVBAR WITH GLASSMORPHISM & DROPDOWN --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-item {
+            padding: 10px 22px;
+            border-radius: 25px;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item.active {
+            background: #ffffff;
+            color: #1e156d;
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+        }
+
+        /* --- DROPDOWN ANGGOTA --- */
+        .dropdown-wrapper {
+            position: relative;
+        }
+
+        .btn-dropdown {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-dropdown:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 45px;
+            right: 0;
+            background: #1e156d;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 15px;
+            min-width: 200px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            z-index: 150;
+            text-align: left;
+        }
+
+        .dropdown-menu div {
+            font-size: 14px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+
+        /* --- APP VIEWS --- */
+        .view-section {
+            display: none;
+        }
+        .view-section.active-view {
+            display: block;
+        }
+
+        /* --- HERO SECTION / JUMBOTRON --- */
+        .hero {
+            text-align: center;
+            padding: 50px 20px 30px 20px;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(to right, #ffffff, #b3a6ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.7);
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* --- MATERIAL GRID LAYOUT --- */
+        .material-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 992px) { .material-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) { 
+            .material-grid { grid-template-columns: 1fr; }
+            nav { flex-direction: column; gap: 15px; padding: 20px; text-align: center; }
+            .nav-links { flex-direction: column; width: 100%; gap: 10px; }
+            .dropdown-menu { right: 50%; transform: translateX(50%); text-align: center; }
+        }
+
+        /* --- MATERIAL CARD STYLES --- */
+        .card {
+            border-radius: 28px;
+            padding: 35px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 280px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-icon { font-size: 36px; margin-bottom: 20px; }
+        .card-title { font-size: 20px; font-weight: 700; margin-bottom: 15px; }
+        .card-desc { font-size: 14px; line-height: 1.6; margin-bottom: 25px; flex-grow: 1; }
+        .card-link { text-decoration: none; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+
+        /* CARD COLORS BASED ON DESIGN CLASS */
+        .card-purple { background-color: #e8e5ff; color: #4e3cb4; } .card-purple .card-desc { color: #5c4eb9; }
+        .card-blue { background-color: #d4f6ff; color: #1c6b82; } .card-blue .card-desc { color: #2a7a91; }
+        .card-green { background-color: #d1f7dc; color: #1e6b3b; } .card-green .card-desc { color: #2b7a4a; }
+        .card-yellow { background-color: #fff4cc; color: #8a6d00; } .card-yellow .card-desc { color: #94790a; }
+        .card-pink { background-color: #ffe2e2; color: #a83939; } .card-pink .card-desc { color: #b54a4a; }
+        .card-orange { background-color: #ffe8d6; color: #a0522d; } .card-orange .card-desc { color: #b2663e; }
+
+        /* --- MODAL POPUP --- */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 6, 39, 0.8); backdrop-filter: blur(8px); z-index: 200;
+            justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-content {
+            background: #1e156d; border: 1px solid rgba(255, 255, 255, 0.1); padding: 40px;
+            border-radius: 24px; max-width: 750px; width: 100%; max-height: 85vh; overflow-y: auto; position: relative;
+        }
+        .close-modal {
+            position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.1);
+            border: none; color: white; width: 35px; height: 35px; border-radius: 50%; cursor: pointer;
+        }
+        .modal-content h2 { margin-bottom: 20px; border-bottom: 2px solid rgba(255,255,255,0.1); padding-bottom: 10px; color: #fff;}
+        .modal-content h3 { margin: 15px 0 10px 0; color: #b3a6ff; font-size: 1.1rem;}
+        .modal-content p, .modal-content li { color: rgba(255,255,255,0.8); line-height: 1.6; margin-bottom: 12px;}
+        .modal-content ul { padding-left: 20px;}
+
+        /* --- FLASHCARDS --- */
+        .flashcard-section {
+            margin-top: 70px; background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 28px; padding: 40px; text-align: center;
+        }
+        .flashcard-container { display: flex; flex-direction: column; align-items: center; margin-top: 30px; }
+        .flashcard { width: 100%; max-width: 550px; height: 260px; perspective: 1000px; cursor: pointer; }
+        .flashcard-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 35px; border-radius: 24px; }
+        .card-front { background: linear-gradient(135deg, #2a1e94 0%, #1e156d 100%); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.15); }
+        .card-back { background: #ffffff; color: #120c41; transform: rotateY(180deg); overflow-y: auto; }
+        .flashcard-controls { display: flex; gap: 15px; margin-top: 25px; }
+
+        /* --- QUIZ SYSTEM --- */
+        .quiz-wrapper {
+            max-width: 800px;
+            margin: 40px auto 0 auto;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+        }
+        .quiz-progress { font-size: 14px; color: #b3a6ff; font-weight: 600; margin-bottom: 10px; text-transform: uppercase; }
+        .quiz-question { font-size: 21px; font-weight: 700; line-height: 1.4; margin-bottom: 30px; }
+        .options-container { display: flex; flex-direction: column; gap: 15px; }
+        .option-btn {
+            background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 18px 25px; border-radius: 16px; color: #fff; font-size: 16px; text-align: left;
+            cursor: pointer; transition: all 0.2s ease; font-weight: 500;
+        }
+        .option-btn:hover { background: rgba(255, 255, 255, 0.15); transform: translateX(5px); }
+        .option-btn.correct { background-color: #27ae60 !important; border-color: #2ecc71 !important; color: #fff !important; }
+        .option-btn.wrong { background-color: #c0392b !important; border-color: #e74c3c !important; color: #fff !important; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.6; }
+        .option-btn.correct.disabled, .option-btn.wrong.disabled { opacity: 1; }
+        .quiz-feedback { margin-top: 25px; padding: 15px; border-radius: 12px; font-weight: 600; display: none; }
+        .result-screen { text-align: center; padding: 30px 0; display: none; }
+        .score-display { font-size: 4rem; font-weight: 800; color: #2ecc71; margin: 20px 0; }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.08); color: white; border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 28px; font-size: 15px; font-weight: 600; border-radius: 20px; cursor: pointer; transition: all 0.2s;
+        }
+        .btn:hover { background: #ffffff; color: #1e156d; }
+        .btn-primary { background: #ffffff; color: #1e156d; font-weight: 700; margin-top: 20px;}
+        .btn-primary:hover { background: #b3a6ff; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; color: #fff; }
+        th, td { padding: 12px; border: 1px solid rgba(255,255,255,0.15); text-align: left; font-size: 14px; }
+        th { background: rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo"><span>📡</span> Kelompok 8</div>
+        <ul class="nav-links">
+            <li class="dropdown-wrapper">
+                <button class="btn-dropdown" onclick="toggleDropdown(event)">
+                    👥 Anggota Kelompok <span id="dropdown-arrow" style="font-size: 10px; transition: transform 0.3s;">▼</span>
+                </button>
+                <div id="dropdown-menu" class="dropdown-menu">
+                    <div>
+                        1. Achmad Fauzan<br>
+                        2. Iqbal Azzahri<br>
+                        3. Nurul Inayah
+                    </div>
+                </div>
+            </li>
+            <li><a class="nav-item active" id="nav-materi" onclick="switchView('materi')">📚 Materi</a></li>
+            <li><a class="nav-item" id="nav-kuis" onclick="switchView('kuis')">❓ Kuis</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        
+        <div id="view-materi" class="view-section active-view">
+            <div class="hero">
+                <h1>Dinamika & Hambatan Sosial</h1>
+                <p>Masyarakat tidak pernah bersifat statis, melainkan bergerak dinamis. Namun, ada pula faktor-faktor retardan yang sengaja maupun alami memperlambat perubahan tersebut.</p>
+            </div>
+
+            <div class="material-grid">
+                <div class="card card-purple">
+                    <div>
+                        <div class="card-icon">💬</div>
+                        <div class="card-title">Pengertian Komunikasi</div>
+                        <div class="card-desc">Proses penyampaian pesan, informasi, ide, atau perasaan kepada orang lain.</div>
+                    </div>
+                    <div class="card-link" onclick="openModal('modal-pengertian')">Baca selengkapnya →</div>
+                </div>
+                <div class="card card-blue">
+                    <div>
+                        <div class="card-icon">abc</div>
+                        <div class="card-title">Jenis Komunikasi</div>
+                        <div class="card-desc">Komunikasi verbal dan nonverbal dalam kehidupan sehari-hari.</div>
+                    </div>
+                    <div class="card-link" onclick="openModal('modal-jenis-kom')">Baca selengkapnya →</div>
+                </div>
+                <div class="card card-green">
+                    <div>
+                        <div class="card-icon">🌐</div>
+                        <div class="card-title">Pengertian Sosial</div>
+                        <div class="card-desc">Hubungan dan interaksi antar manusia dalam kehidupan bermasyarakat.</div>
+                    </div>
+                    <div class="card-link" onclick="openModal('modal-pengertian-sosial')">Baca selengkapnya →</div>
+                </div>
+                <div class="card card-yellow">
+                    <div>
+                        <div class="card-icon">⭐</div>
+                        <div class="card-title">Sikap Sosial yang Baik</div>
+                        <div class="card-desc">Perilaku positif yang membuat hubungan sosial lebih harmonis.</div>
+                    </div>
+                    <div class="card-link" onclick="openModal('modal-sikap-sosial')">Baca selengkapnya →</div>
+                </div>
+                <div class="card card-pink">
+                    <div>
+                        <div class="card-icon">🏠</div>
+                        <div class="card-title">Penerapan dalam Kehidupan</div>
+                        <div class="card-desc">Contoh nyata komunikasi dan sikap sosial di berbagai lingkungan.</div>
+                    </div>
+                    <div class="card-link" onclick="openModal('modal-penerapan')">Baca selengkapnya →</div>
+                </div>
+                <div class="card card-orange">
+                    <div>
+                        <div class="card-icon">⚠️</div>
+                        <div class="card-title">Faktor Penghambat</div>
+                        <div class="card-desc">Mengenal Faktor Retardan: Kondisi internal, eksternal, dan vested interest yang membuat masyarakat stagnan.</div>
+                    </div>
+                    <div class="card-link" onclick="openModal('modal-penghambat')">Baca selengkapnya →</div>
+                </div>
+            </div>
+
+            <div class="flashcard-section">
+                <h2>⚡ Mini Game: Flashcard Evaluasi</h2>
+                <p style="color: rgba(255,255,255,0.6); font-size: 15px; margin-bottom: 10px;">Uji ketajaman berpikir Anda sebelum masuk ke menu kuis asli.</p>
+                <div class="flashcard-container">
+                    <div class="flashcard" id="card" onclick="flipCard()">
+                        <div class="flashcard-inner">
+                            <div class="card-front" id="card-question"></div>
+                            <div class="card-back" id="card-answer"></div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; font-size: 14px; color: rgba(255, 255, 255, 0.5);" id="card-indicator">Kartu 1 dari 6</div>
+                    <div class="flashcard-controls">
+                        <button class="btn" onclick="prevCard(event)">⏮️ Sebelumnya</button>
+                        <button class="btn" onclick="nextCard(event)">Selanjutnya ⏭️</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-kuis" class="view-section">
+            <div class="hero">
+                <h1>Evaluasi Akademis: Kuis Dinamika Sosial</h1>
+                <p>Uji pemahaman komprehensif Anda mengenai pendorong maupun penghambat dinamika sosial melalui 5 pertanyaan pilihan ganda.</p>
+            </div>
+
+            <div class="quiz-wrapper">
+                <div id="quiz-play-screen">
+                    <div class="quiz-progress" id="quiz-progress-text">Pertanyaan 1 dari 5</div>
+                    <div class="quiz-question" id="quiz-question-text">Memuat pertanyaan...</div>
+                    <div class="options-container" id="quiz-options-container"></div>
+                    <div class="quiz-feedback" id="quiz-feedback"></div>
+                    <div style="text-align: right; margin-top: 25px;">
+                        <button class="btn" id="btn-next-quiz" onclick="handleNextQuizQuestion()" style="display: none;">Pertanyaan Selanjutnya ➡️</button>
+                    </div>
+                </div>
+
+                <div id="quiz-result-screen" class="result-screen">
+                    <h2>Kuis Selesai!</h2>
+                    <div class="score-display" id="display-final-score">0</div>
+                    <p id="quiz-evaluation-text">Mengkalkulasi hasil pemahaman Anda...</p>
+                    <button class="btn btn-primary" onclick="resetQuiz()">🔄 Ulangi Kuis</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal" id="modal-pengertian">
+        <div class="modal-content"><button class="close-modal" onclick="closeModal()">✕</button>
+            <h2>1. Pengertian Komunikasi</h2>
+            <p><strong>Komunikasi</strong> adalah proses dasar manusia dalam bertukar makna. Secara komprehensif, ini melibatkan penyampaian pesan, informasi, ide, atau perasaan dari satu pihak (komunikator) kepada pihak lain (komunikan) dengan tujuan membangun kesamaan pemahaman.</p>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-jenis-kom">
+        <div class="modal-content"><button class="close-modal" onclick="closeModal()">✕</button>
+            <h2>2. Jenis-Jenis Komunikasi</h2>
+            <p>Di dalam kehidupan sosial harian, bentuk komunikasi dikelompokkan menjadi dua pilar utama:</p>
+            <ul>
+                <li><strong>Komunikasi Verbal:</strong> Penggunaan kata-kata secara lisan (berbicara, diskusi) maupun tulisan (surat, pesan digital, jurnal).</li>
+                <li><strong>Komunikasi Nonverbal:</strong> Penyampaian pesan tanpa kata, melainkan menggunakan bahasa tubuh (gesture), ekspresi wajah, kontak mata, hingga intonasi suara.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-pengertian-sosial">
+        <div class="modal-content"><button class="close-modal" onclick="closeModal()">✕</button>
+            <h2>3. Pengertian Sosial & Hubungan Komunal</h2>
+            <p>Kata <strong>Sosial</strong> mengacu pada segala sesuatu yang berkaitan dengan hubungan, interaksi, dan tatanan hidup bersama antarmanusia di dalam sebuah kelompok atau masyarakat.</p>
+            <p>Manusia adalah makhluk sosial yang tidak dapat berdiri sendiri. Seluruh pemenuhan kebutuhan psikologis, ekonomi, dan kulturalnya terwujud melalui jaringan interaksi sosial yang teratur.</p>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-sikap-sosial">
+        <div class="modal-content"><button class="close-modal" onclick="closeModal()">✕</button>
+            <h2>4. Sikap Sosial yang Baik</h2>
+            <p>Sikap sosial yang baik meliputi perilaku positif individu dalam menjaga keselarasan komunal, seperti:</p>
+            <ul>
+                <li><strong>Empati & Simpati:</strong> Kemampuan mendalam untuk merasakan posisi beban emosional orang lain.</li>
+                <li><strong>Toleransi (Tasamuh):</strong> Menghargai perbedaan suku, agama, ras, dan antar-golongan tanpa diskriminasi.</li>
+                <li><strong>Gotong Royong:</strong> Kesadaran kolektif untuk menyelesaikan beban bersama demi kemaslahatan umum.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-penerapan">
+        <div class="modal-content"><button class="close-modal" onclick="closeModal()">✕</button>
+            <h2>5. Penerapan & Contoh Nyata Kasus</h2>
+            <table>
+                <thead><tr><th>Ranah Lingkungan</th><th>Wujud Penerapan Nyata</th><th>Dampak Terhadap Hubungan</th></tr></thead>
+                <tbody>
+                    <tr><td>Keluarga</td><td>Musyawarah pembagian tugas rumah tangga.</td><td>Meminimalisir konflik internal, menjaga harmoni emosional.</td></tr>
+                    <tr><td>Sekolah / Kampus</td><td>Kerja kelompok belajar dan diskusi ilmiah terbuka.</td><td>Menumbuhkan sikap kritis dan menghargai pluralitas opini.</td></tr>
+                    <tr><td>Masyarakat luas</td><td>Kegiatan siskamling dan kerja bakti berkala.</td><td>Memperkuat solidaritas mekanik dan integrasi sosial warga.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-penghambat">
+        <div class="modal-content"><button class="close-modal" onclick="closeModal()">✕</button>
+            <h2>6. Faktor Penghambat Dinamika Sosial (Faktor Retardan)</h2>
+            <h3>A. Faktor Internal Penghambat</h3>
+            <ul>
+                <li><strong>Sikap Tradisional yang Kuat (Konservatisme):</strong> Mengagungkan masa lalu secara mutlak dan menganggap inovasi sebagai ancaman.</li>
+                <li><strong>Isolasi Sosial (Kurang Hubungan Luar):</strong> Keterbatasan geografis atau menutup diri sehingga tidak mendapat asupan informasi baru.</li>
+                <li><strong>Keterlambatan Ilmu Pengetahuan:</strong> Pendidikan rendah memicu sikap pasrah pada nasib (fatalisme) tanpa ada pemikiran kritis.</li>
+            </ul>
+            <h3>B. Faktor Eksternal Penghambat</h3>
+            <ul>
+                <li><strong>Kepentingan yang Tertanam Kuat (Vested Interest):</strong> Kelompok penguasa/elit yang sengaja menolak perubahan demi melindungi kekuasaan mereka.</li>
+                <li><strong>Sistem Stratifikasi Sosial Tertutup:</strong> Sistem kasta atau feodalisme yang mengunci mobilitas sosial individu.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        /* --- INTERACTIVE DROPDOWN CONTROL --- */
+        function toggleDropdown(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('dropdown-menu');
+            const arrow = document.getElementById('dropdown-arrow');
+            
+            if (menu.style.display === 'none' || menu.style.display === '') {
+                menu.style.display = 'block';
+                arrow.style.transform = 'rotate(180deg)';
+            } else {
+                menu.style.display = 'none';
+                arrow.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // Tutup dropdown otomatis jika klik di luar komponen dropdown
+        window.addEventListener('click', function(event) {
+            const menu = document.getElementById('dropdown-menu');
+            const arrow = document.getElementById('dropdown-arrow');
+            if (menu && !event.target.closest('.dropdown-wrapper')) {
+                menu.style.display = 'none';
+                if(arrow) arrow.style.transform = 'rotate(0deg)';
+            }
+        });
+
+        /* --- VIEW CONTROLLER (SPA) --- */
+        function switchView(viewName) {
+            document.querySelectorAll('.view-section').forEach(section => section.classList.remove('active-view'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            
+            document.getElementById(`view-${viewName}`).classList.add('active-view');
+            const navBtn = document.getElementById(`nav-${viewName}`);
+            if(navBtn) navBtn.classList.add('active');
+            
+            if(viewName === 'kuis') { resetQuiz(); }
+        }
+
+        /* --- MODAL CONTROL --- */
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+        window.onclick = function(e) { if (e.target.classList.contains('modal')) closeModal(); }
+
+        /* --- DATA 1: FLASHCARDS --- */
+        const flashcards = [
+            { q: "Apa peran utama komunikasi dalam sistem sosial?", a: "Sebagai katalis interaksi; tanpa komunikasi, tidak ada hubungan timbal balik, dan struktur dinamika sosial akan lumpuh." },
+            { q: "Apa perbedaan mendasar komunikasi verbal dan nonverbal?", a: "Verbal menggunakan kata lisan atau tulisan terstruktur, sedangkan nonverbal menggunakan gesture, ekspresi wajah, dan sandi tubuh." },
+            { q: "Sebutkan 3 pilar penyusun sikap sosial yang baik!", a: "Empati mendalam, toleransi (tasamuh) tinggi terhadap perbedaan, dan kerelaan bergotong royong." },
+            { q: "Apa yang dimaksud dengan faktor retardan dalam dinamika sosial?", a: "Faktor retardan adalah faktor yang menyusahkan, memperlambat, atau menghentikan perubahan sosial, sehingga membuat masyarakat cenderung statis." },
+            { q: "Apa dampak dari Vested Interest kelompok elit terhadap perubahan sosial?", a: "Kelompok elit akan sengaja menghambat dinamika sosial karena takut kehilangan kekuasaan atau hak istimewa mereka jika struktur masyarakat berubah." },
+            { q: "Mengapa isolasi geografis dapat menjadi faktor penghambat sosial?", a: "Isolasi memutus hubungan dengan masyarakat luar, sehingga komunitas tersebut tidak mendapat asupan informasi atau kebudayaan baru." }
+        ];
+        let fIndex = 0;
+        const card = document.getElementById('card');
+        function updateFlashcard() {
+            card.classList.remove('flipped');
+            setTimeout(() => {
+                document.getElementById('card-question').innerHTML = `<span style='font-size:12px; opacity:0.6; margin-bottom:10px;'>PERTANYAAN</span><h3>${flashcards[fIndex].q}</h3>`;
+                document.getElementById('card-answer').innerHTML = `<span style='font-size:12px; opacity:0.6; margin-bottom:10px;'>JAWABAN</span><p style='font-size:15px; font-weight:600;'>${flashcards[fIndex].a}</p>`;
+                document.getElementById('card-indicator').innerText = `Kartu ${fIndex + 1} dari ${flashcards.length}`;
+            }, 150);
+        }
+        function flipCard() { card.classList.toggle('flipped'); }
+        function nextCard(e) { e.stopPropagation(); fIndex = (fIndex + 1) % flashcards.length; updateFlashcard(); }
+        function prevCard(e) { e.stopPropagation(); fIndex = (fIndex - 1 + flashcards.length) % flashcards.length; updateFlashcard(); }
+
+        /* --- DATA 2: QUIZ QUESTIONS --- */
+        const quizQuestions = [
+            {
+                question: "Dalam kajian sosiologi komunikasi, hal-hal yang menyusahkan, memperlambat, atau menghentikan dinamika sosial di masyarakat diistilahkan sebagai...",
+                options: ["A. Faktor Stimulan Dinamis", "B. Faktor Retardan (Penghambat)", "C. Asimilasi Struktural", "D. Ekuilibrum Progresif"],
+                correct: 1,
+                explanation: "Tepat. Faktor retardan adalah hambatan sistemik yang membuat tatanan masyarakat berjalan lambat dan statis."
+            },
+            {
+                question: "Sikap kelompok elit atau penguasa tradisional yang sengaja menolak inovasi baru demi mengamankan hak istimewa dan kekayaannya disebut...",
+                options: ["A. Fatalisme Massa", "B. Vested Interest (Kepentingan tertanam kuat)", "C. E-Learning Transition", "D. Prasangka Apriori"],
+                correct: 1,
+                explanation: "Benar. Kepentingan kelompok mapan (vested interest) adalah jangkar utama pertahanan status quo yang menolak modernisasi."
+            },
+            {
+                question: "Manakah di bawah ini yang tergolong ke dalam jenis komunikasi nonverbal dalam interaksi sosial?",
+                options: ["A. Mengirimkan karya tulis ilmiah ke jurnal kampus.", "B. Berdiskusi menggunakan bahasa daerah di ruang kelas.", "C. Kerlingan mata, ekspresi senyum ramah, dan penggunaan gestur tangan.", "D. Membaca teks proklamasi saat upacara bendera."],
+                correct: 2,
+                explanation: "Benar. Sinyal gerak tubuh, raut wajah, dan ekspresi non-kata adalah bentuk murni komunikasi nonverbal."
+            },
+            {
+                question: "Penguncian mobilitas sosial seseorang berdasarkan garis kelahiran, seperti dalam adat kasta feodal tertutup, mengakibatkan mandeknya aspek...",
+                options: ["A. Solidaritas mekanik perkotaan.", "B. Jaringan e-commerce global.", "C. Dinamika kompetisi di bidang ekonomi dan politik.", "D. Nilai empati dan gotong royong warga desa."],
+                correct: 2,
+                explanation: "Tepat. Stratifikasi tertutup mematikan motivasi kompetisi individu untuk berkembang."
+            },
+            {
+                question: "Sikap mental masyarakat pedalaman yang menolak program medis modern akibat kecurigaan berlebih terhadap budaya luar berakar dari hambatan...",
+                options: ["A. Kemiskinan ekstrem.", "B. Sistem kasta terbuka.", "C. Prasangka (prejudice) terhadap hal asing disertai keterlambatan iptek.", "D. Keinginan melakukan asimilasi budaya."],
+                correct: 2,
+                explanation: "Benar. Prasangka buruk terhadap unsur asing memicu penolakan inovasi kemajuan."
+            }
+        ];
+
+        let currentQuizIndex = 0;
+        let userScore = 0;
+
+        function loadQuizQuestion() {
+            const currentQuiz = quizQuestions[currentQuizIndex];
+            document.getElementById('quiz-progress-text').innerText = `Pertanyaan ${currentQuizIndex + 1} dari ${quizQuestions.length}`;
+            document.getElementById('quiz-question-text').innerText = currentQuiz.question;
+            
+            const optionsContainer = document.getElementById('quiz-options-container');
+            optionsContainer.innerHTML = ''; 
+            
+            document.getElementById('quiz-feedback').style.display = 'none';
+            document.getElementById('btn-next-quiz').style.display = 'none';
+
+            currentQuiz.options.forEach((option, idx) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.innerText = option;
+                button.onclick = () => checkQuizAnswer(idx);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function checkQuizAnswer(selectedIdx) {
+            const currentQuiz = quizQuestions[currentQuizIndex];
+            const buttons = document.querySelectorAll('#quiz-options-container .option-btn');
+            
+            buttons.forEach((btn, idx) => {
+                btn.classList.add('disabled'); 
+                if(idx === currentQuiz.correct) btn.classList.add('correct'); 
+            });
+
+            const feedbackEl = document.getElementById('quiz-feedback');
+            feedbackEl.style.display = 'block';
+
+            if(selectedIdx === currentQuiz.correct) {
+                userScore += 20; 
+                feedbackEl.style.background = 'rgba(39, 174, 96, 0.2)';
+                feedbackEl.style.color = '#2ecc71';
+                feedbackEl.innerText = `Benar! ${currentQuiz.explanation}`;
+            } else {
+                buttons[selectedIdx].classList.add('wrong'); 
+                feedbackEl.style.background = 'rgba(192, 41, 43, 0.2)';
+                feedbackEl.style.color = '#e74c3c';
+                feedbackEl.innerText = `Salah. Jawaban yang tepat adalah opsi ke-${currentQuiz.correct + 1}.`;
+            }
+
+            document.getElementById('btn-next-quiz').style.display = 'inline-block';
+        }
+
+        function handleNextQuizQuestion() {
+            currentQuizIndex++;
+            if(currentQuizIndex < quizQuestions.length) {
+                loadQuizQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-play-screen').style.display = 'none';
+            const resultScreen = document.getElementById('quiz-result-screen');
+            resultScreen.style.display = 'block';
+            
+            document.getElementById('display-final-score').innerText = userScore;
+            
+            const evalText = document.getElementById('quiz-evaluation-text');
+            if(userScore >= 80) {
+                evalText.innerText = "Luar biasa! Analisis penguasaan materi sosiologi komunikasi Anda sangat superior.";
+                evalText.style.color = '#2ecc71';
+            } else if(userScore >= 60) {
+                evalText.innerText = "Cukup baik. Namun pelajari kembali beberapa materi pendukung.";
+                evalText.style.color = '#f1c40f';
+            } else {
+                evalText.innerText = "Kurang memuaskan. Anda wajib membaca ulang seluruh poin materi sebelum mengulangi kuis.";
+                evalText.style.color = '#e74c3c';
+            }
+        }
+
+        function resetQuiz() {
+            currentQuizIndex = 0;
+            userScore = 0;
+            document.getElementById('quiz-result-screen').style.display = 'none';
+            document.getElementById('quiz-play-screen').style.display = 'block';
+            loadQuizQuestion();
+        }
+
+        // Jalankan inisialisasi awal komponen web saat dimuat
+        updateFlashcard();
+        switchView('materi'); 
+    </script>
+</body>
+</html>
